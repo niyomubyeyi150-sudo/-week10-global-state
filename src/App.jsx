@@ -1,5 +1,10 @@
 
-import { Routes, Route, Navigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 
 import Header from "./components/layout/Header";
 import Sidebar from "./components/layout/Sidebar";
@@ -8,6 +13,7 @@ import HomePage from "./pages/HomePage";
 import DestinationsPage from "./pages/DestinationsPage";
 import ItineraryPage from "./pages/ItineraryPage";
 import BudgetPage from "./pages/BudgetPage";
+import CheckoutPage from "./pages/CheckoutPage";
 
 function ComingSoon({ title, description }) {
   return (
@@ -37,10 +43,14 @@ function ComingSoon({ title, description }) {
 }
 
 export default function App() {
+  const location = useLocation();
+  const isCheckoutPage = location.pathname === "/checkout";
+
   return (
     <>
       <Header />
-      <Sidebar />
+
+      {!isCheckoutPage && <Sidebar />}
 
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -62,12 +72,7 @@ export default function App() {
 
         <Route
           path="/checkout"
-          element={
-            <ComingSoon
-              title="Complete your booking"
-              description="Review your travel plans and prepare your booking."
-            />
-          }
+          element={<CheckoutPage />}
         />
 
         <Route
@@ -80,7 +85,10 @@ export default function App() {
           }
         />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
       </Routes>
     </>
   );
