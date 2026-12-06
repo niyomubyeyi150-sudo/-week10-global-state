@@ -1,8 +1,18 @@
 # Rwanda Explorer Trips
 
-A travel planning application that helps users discover destinations across Rwanda, build day-by-day itineraries, manage travel budgets, and submit bookings.
+**Discover Rwanda. Plan your journey. Manage your travel.**
+
+Rwanda Explorer Trips is a travel planning application that helps users discover destinations across Rwanda, build day-by-day itineraries, manage travel budgets, and submit bookings.
 
 Built with React, Redux Toolkit, React Context, and TanStack Query as part of the SheCanCode Week 10 Global State Management assignment.
+
+**Student:** Nadine NIYOMUBYEYI
+
+## Project Links
+
+- **Live Application:** [Rwanda Explorer Trips](https://week10-global-state-acmer1.vercel.app/)
+- **GitHub Repository:** [week10-global-state](https://github.com/niyomubyeyi150-sudo/-week10-global-state.git)
+- **Demo Video:** Add your video link here.
 
 ## Features
 
@@ -71,153 +81,110 @@ Built with React, Redux Toolkit, React Context, and TanStack Query as part of th
 
 The application uses different state-management tools according to the type of data being managed.
 
-| State | Management tool | Reason |
-|---|---|---|
-| Destination data | TanStack Query | Handles fetching, caching, and request states |
-| Search term | React `useState` | Local to the destinations page |
-| Region and experience filters | React Router URL search parameters | Keeps filters shareable through the URL |
-| Itinerary | Redux Toolkit | Shared across multiple pages |
-| Budget | Redux Toolkit | Shared calculations and budget tracking |
-| Booking | Redux Toolkit | Handles asynchronous booking states |
-| Authentication | React Context | Provides user information throughout the application |
-| Theme and currency | Redux Toolkit | Shared application preferences |
-| Persistent state | Browser local storage | Restores selected application state after refresh |
+| Piece of state | Kind | Tool | Justification |
+|---|---|---|---|
+| Destination data | Server state | TanStack Query | Handles fetching, caching, loading, and error states |
+| Destination search term | Local UI state | React `useState` | Only needed on the destinations page |
+| Selected region | URL state | React Router `useSearchParams` | Makes filters shareable and bookmarkable |
+| Selected experience type | URL state | React Router `useSearchParams` | Keeps filter selection in the URL |
+| Itinerary activities | Shared client state | Redux Toolkit | Used across destinations, itinerary, budget, and checkout |
+| Itinerary days | Shared client state | Redux Toolkit | Shared across itinerary-related pages |
+| Activity notes and ordering | Shared client state | Redux Toolkit | Keeps itinerary changes consistent |
+| Total travel budget | Shared client state | Redux Toolkit | Used for budget calculations and tracking |
+| Booking status | Asynchronous client state | Redux Toolkit and `createAsyncThunk` | Manages pending, successful, and failed requests |
+| Booking result and error | Shared client state | Redux Toolkit | Makes booking results available to checkout |
+| Authenticated user | Session state | React Context | Shares user information and authentication functions |
+| Theme preference | Shared client state | Redux Toolkit | Keeps theme consistent across pages |
+| Currency preference | Shared client state | Redux Toolkit | Keeps displayed currency consistent |
+| Traveller form values | Local form state | React component state | Only needed during checkout |
+| Persisted itinerary, budget, and preferences | Persistent client state | Browser `localStorage` | Restores selected state after refreshing |
 
-Memoized selectors created with `createSelector` are used for derived values such as total spending, remaining budget, budget progress, and itinerary information.
+Memoized selectors created with `createSelector` calculate derived values such as total spending, remaining budget, budget progress, and itinerary information.
 
-## Project Structure
+## Redux Data Flow: Add Activity to Day
 
-```text
-src/
-├── api/
-│   ├── axios.js
-│   ├── bookingApi.js
-│   └── destinationsApi.js
-│
-├── app/
-│   ├── sessionActions.js
-│   └── store.js
-│
-├── components/
-│   └── layout/
-│       ├── Header.jsx
-│       └── Sidebar.jsx
-│
-├── context/
-│   ├── auth-context.js
-│   ├── AuthContext.jsx
-│   └── useAuth.js
-│
-├── features/
-│   ├── booking/
-│   │   └── bookingSlice.js
-│   ├── budget/
-│   │   └── budgetSlice.js
-│   ├── itinerary/
-│   │   └── itinerarySlice.js
-│   └── preferences/
-│       └── preferencesSlice.js
-│
-├── hooks/
-│   └── useDestinations.js
-│
-├── pages/
-│   ├── HomePage.jsx
-│   ├── DestinationsPage.jsx
-│   ├── ItineraryPage.jsx
-│   ├── BudgetPage.jsx
-│   ├── CheckoutPage.jsx
-│   └── PreferencesPage.jsx
-│
-├── App.jsx
-├── index.css
-└── main.jsx
+The following diagram shows how adding a destination to an itinerary updates the Redux store.
+
+```mermaid
+flowchart TD
+    A[User selects a destination] --> B[Clicks Add to Itinerary]
+    B --> C[DestinationsPage dispatches activityAdded]
+    C --> D[Prepare callback generates ID and timestamp]
+    D --> E[Itinerary reducer receives action]
+    E --> F{Does the target day exist?}
+    F -->|Yes| G[Add activity to itinerary]
+    F -->|No| H[Keep state unchanged]
+    G --> I[Redux store updates]
+    I --> J[Selectors provide updated state]
+    J --> K[React components re-render]
+    K --> L[Destination button shows Added to Day 1]
+    K --> M[Itinerary and budget display updated information]
+    I --> N[Selected state is saved to localStorage]
 ```
 
-## Getting Started
+### How the flow works
 
-### Prerequisites
+1. The user selects a destination.
+2. Clicking **Add to itinerary** dispatches `activityAdded`.
+3. The prepare callback generates a unique activity ID and timestamp.
+4. The reducer checks the target day and adds the activity.
+5. Redux updates the store.
+6. Components receive updated data through exported selectors.
+7. The destination button, itinerary, and budget information update.
+8. The store subscription schedules persistence of the selected state.
 
-Make sure you have installed:
+## Redux Slices: Actions and Selectors
 
-- Node.js
-- npm
-- Git
+### 1. Itinerary Slice
 
-### 1. Clone the repository
+**File:** `src/features/itinerary/itinerarySlice.js`
 
-```bash
-git clone https://github.com/niyomubyeyi150-sudo/-week10-global-state.git
-```
+Manages travel days and itinerary activities.
 
-### 2. Navigate into the project
+**Actions**
 
-```bash
-cd week10-global-state
-```
+| Action | Purpose |
+|---|---|
+| `activityAdded` | Adds an activity to a day |
+| `activityRemoved` | Removes an activity |
+| `activityMoved` | Moves an activity to another day |
+| `activityReordered` | Changes activity order |
+| `activityNotesUpdated` | Updates activity notes |
+| `dayAdded` | Adds a new itinerary day |
 
-### 3. Install dependencies
+**Selectors**
 
-```bash
-npm install
-```
+- `selectAllActivities`
+- `selectAllDays`
+- `selectActivityCount`
+- `selectDayCount`
+- `selectItineraryIsEmpty`
+- `selectActivitiesForDay`
 
-### 4. Start the development server
+**Cross-slice behavior:** The itinerary resets after a successful booking and when the user logs out.
 
-```bash
-npm run dev
-```
+### 2. Budget Slice
 
-Open the local URL provided by Vite in your browser.
+**File:** `src/features/budget/budgetSlice.js`
 
-## Running Tests
+Manages the total travel budget and calculates spending using itinerary activities.
 
-Run the test suite with:
+**Action**
 
-```bash
-npm run test -- --run
-```
+- `budgetLimitUpdated` – updates the total budget.
 
-The tests cover Redux reducers, selectors, state transitions, and application logic.
+**Selectors**
 
-Run the linter:
+- `selectTotalBudget`
+- `selectTotalSpent`
+- `selectRemainingBudget`
+- `selectBudgetProgress`
+- `selectIsOverBudget`
+- `selectActivityCosts`
 
-```bash
-npm run lint
-```
+Memoized selectors use `createSelector` to calculate derived values instead of storing duplicated totals.
 
-Create a production build:
+### 3. Booking Slice
 
-```bash
-npm run build
-```
-
-## Data Persistence
-
-The application persists the following Redux state:
-
-- Itinerary
-- Budget
-- Preferences
-
-Authentication and booking information are intentionally excluded from local storage.
-
-## Testing Summary
-
-The current test suite contains 36 passing tests across four test files:
-
-- Itinerary slice: 8 tests
-- Budget slice: 9 tests
-- Booking slice: 10 tests
-- Preferences slice: 9 tests
-
-## Project Information
-
-**Project:** Rwanda Explorer Trips  
-**Course:** SheCanCode – Week 10 Global State Management  
-**Student:** [Nadine NIYOMUBYEYI]  
-**GitHub Repository:** [https://github.com/niyomubyeyi150-sudo/-week10-global-state.git]  
-**Live Application:** [https://week10-global-state-acmer1.vercel.app/]
-
----
+**File:** `src/features/booking/bookingSlice.js`
 
