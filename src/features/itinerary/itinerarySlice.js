@@ -1,6 +1,13 @@
 
-import { createSlice, nanoid } from "@reduxjs/toolkit";
+import {
+  createSlice,
+  createSelector,
+  nanoid,
+} from "@reduxjs/toolkit";
 
+import { loggedOut } from "../../app/sessionActions";
+
+// Initial itinerary state
 const initialState = {
   activities: [],
   days: [
@@ -15,10 +22,16 @@ const itinerarySlice = createSlice({
   initialState,
 
   reducers: {
-    // Add a new activity to a selected day
+    // Add an activity to a selected day
     activityAdded: {
       reducer(state, action) {
         const activity = action.payload;
+
+        const dayExists = state.days.some(
+          (day) => day.id === activity.dayId
+        );
+
+        if (!dayExists) return;
 
         const dayActivities = state.activities.filter(
           (item) => item.dayId === activity.dayId
@@ -37,7 +50,7 @@ const itinerarySlice = createSlice({
             destinationId: activity.destinationId,
             name: activity.name,
             dayId: activity.dayId,
-            cost: activity.cost,
+            cost: Number(activity.cost) || 0,
             notes: "",
             createdAt: new Date().toISOString(),
           },
@@ -45,7 +58,7 @@ const itinerarySlice = createSlice({
       },
     },
 
-    // Remove an activity and update the remaining order
+    // Remove an activity
     activityRemoved(state, action) {
       const activityId = action.payload;
 
@@ -87,9 +100,13 @@ const itinerarySlice = createSlice({
 
       if (originalDayId === targetDayId) return;
 
-      activity.dayId = targetDayId;
+      const targetActivities = state.activities.filter(
+        (item) => item.dayId === targetDayId
+      );
 
-      // Recalculate the order of activities in both days
+      activity.dayId = targetDayId;
+      activity.order = targetActivities.length;
+
       [originalDayId, targetDayId].forEach((dayId) => {
         state.activities
           .filter((item) => item.dayId === dayId)
@@ -100,9 +117,11 @@ const itinerarySlice = createSlice({
       });
     },
 
-    // Reorder an activity up or down within its day
+    // Reorder an activity within its day
     activityReordered(state, action) {
       const { activityId, direction } = action.payload;
+
+      if (!["up", "down"].includes(direction)) return;
 
       const activity = state.activities.find(
         (item) => item.id === activityId
@@ -119,18 +138,26 @@ const itinerarySlice = createSlice({
       );
 
       const nextIndex =
-        direction === "up" ? currentIndex - 1 : currentIndex + 1;
+        direction === "up"
+          ? currentIndex - 1
+          : currentIndex + 1;
 
-      if (nextIndex < 0 || nextIndex >= dayActivities.length) return;
+      if (
+        nextIndex < 0 ||
+        nextIndex >= dayActivities.length
+      ) {
+        return;
+      }
 
       const otherActivity = dayActivities[nextIndex];
 
       const currentOrder = activity.order;
+
       activity.order = otherActivity.order;
       otherActivity.order = currentOrder;
     },
 
-    // Update an activity's notes
+    // Update activity notes
     activityNotesUpdated(state, action) {
       const { activityId, notes } = action.payload;
 
@@ -143,13 +170,15 @@ const itinerarySlice = createSlice({
       }
     },
 
-    // Add another itinerary day
+    // Add another day
     dayAdded: {
       reducer(state, action) {
+        const nextOrder = state.days.length;
+
         state.days.push({
           id: action.payload.id,
-          title: `Day ${state.days.length + 1}`,
-          order: state.days.length,
+          title: `Day ${nextOrder + 1}`,
+          order: nextOrder,
         });
       },
 
@@ -162,9 +191,14 @@ const itinerarySlice = createSlice({
       },
     },
   },
+
+  // Respond to actions from other features
+  extraReducers: (builder) => {
+    builder.addCase(loggedOut, () => initialState);
+  },
 });
 
-// Export actions so components can dispatch them
+// Export actions
 export const {
   activityAdded,
   activityRemoved,
@@ -174,5 +208,44 @@ export const {
   dayAdded,
 } = itinerarySlice.actions;
 
-// Export reducer so the Redux store can use it
+// Basic selectors
+export const selectAllActivities = (state) =>
+  state.itinerary.activities;
+
+export const selectAllDays = (state) =>
+  state.itinerary.days;
+
+// Memoized selector: activity count
+export const selectActivityCount = createSelector(
+  [selectAllActivities],
+  (activities) => activities.length
+);
+
+// Memoized selector: day count
+export const selectDayCount = createSelector(
+  [selectAllDays],
+  (days) => days.length
+);
+
+// Memoized selector: empty itinerary
+export const selectItineraryIsEmpty = createSelector(
+  [selectAllActivities],
+  (activities) => activities.length === 0
+);
+
+// Memoized selector: activities for a selected day
+export const selectActivitiesForDay = createSelector(
+  [
+    selectAllActivities,
+    (_state, dayId) => dayId,
+  ],
+  (activities, dayId) => {
+    if (!dayId) return [];
+
+    return activities
+      .filter((activity) => activity.dayId === dayId)
+      .toSorted((a, b) => a.order - b.order);
+  }
+);
+
 export default itinerarySlice.reducer;

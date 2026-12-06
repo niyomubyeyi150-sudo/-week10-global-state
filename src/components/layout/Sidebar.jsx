@@ -46,16 +46,26 @@ export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
-  function handleTriggerClick() {
-    const isMobile = window.matchMedia("(hover: none)").matches;
-
-    if (isMobile) {
-      setIsOpen((current) => !current);
-    }
-  }
-
   function closeSidebar() {
     setIsOpen(false);
+  }
+
+  function handleTriggerClick() {
+    setIsOpen((current) => !current);
+  }
+
+  function isItemActive(path) {
+    if (path === "/") {
+      return location.pathname === "/";
+    }
+
+    if (path.startsWith("/#")) {
+      return location.pathname === "/" &&
+        location.hash === path.substring(1);
+    }
+
+    return location.pathname === path ||
+      location.pathname.startsWith(`${path}/`);
   }
 
   return (
@@ -70,14 +80,14 @@ export default function Sidebar() {
           onClick={handleTriggerClick}
           aria-label={isOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={isOpen}
+          aria-controls="main-sidebar"
           className="absolute left-4 top-5 z-[60] flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-[#302B31] text-white shadow-lg transition hover:bg-[#B85C46] focus:outline-none focus:ring-2 focus:ring-[#E4A88D]"
         >
           {isOpen ? <X size={21} /> : <Compass size={22} />}
         </button>
 
         <aside
-          onMouseEnter={() => setIsOpen(true)}
-          onMouseLeave={() => setIsOpen(false)}
+          id="main-sidebar"
           className={`absolute left-0 top-0 flex h-full w-[280px] flex-col bg-[#302B31] text-white shadow-2xl transition-transform duration-300 ${
             isOpen ? "translate-x-0" : "-translate-x-full"
           }`}
@@ -85,10 +95,12 @@ export default function Sidebar() {
           <div className="border-b border-white/10 px-7 pb-7 pt-24">
             <div className="flex items-center gap-3">
               <Compass size={27} className="text-[#E4A88D]" />
+
               <div>
                 <h2 className="text-sm font-semibold">
                   Rwanda Explorer
                 </h2>
+
                 <p className="mt-1 text-[10px] tracking-[0.18em] text-white/45">
                   PLAN YOUR JOURNEY
                 </p>
@@ -106,17 +118,16 @@ export default function Sidebar() {
                 <div className="space-y-1">
                   {group.items.map((item) => {
                     const Icon = item.icon;
-                    const isActive =
-                      location.pathname === item.path ||
-                      (item.path === "/" && location.pathname === "/");
+                    const active = isItemActive(item.path);
 
                     return (
                       <Link
                         key={item.path}
                         to={item.path}
                         onClick={closeSidebar}
-                        className={`flex items-center gap-4 px-3 py-3 text-sm transition ${
-                          isActive
+                        aria-current={active ? "page" : undefined}
+                        className={`flex items-center gap-4 px-3 py-3 text-sm transition focus:outline-none focus:ring-2 focus:ring-[#E4A88D] ${
+                          active
                             ? "bg-[#B85C46] text-white"
                             : "text-white/65 hover:bg-white/10 hover:text-white"
                         }`}

@@ -1,16 +1,18 @@
 
-import { Routes, Route, Navigate, Link } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import Header from "./components/layout/Header";
 import Sidebar from "./components/layout/Sidebar";
 
 import HomePage from "./pages/HomePage";
 import DestinationsPage from "./pages/DestinationsPage";
+import ItineraryPage from "./pages/ItineraryPage";
+import BudgetPage from "./pages/BudgetPage";
 
 function ComingSoon({ title, description }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F7F5F0] px-6 pt-24">
-      <div className="max-w-xl text-center">
+    <main className="min-h-screen bg-[#F7F5F0] px-6 pb-12 pt-28 lg:ml-64">
+      <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center text-center">
         <p className="text-xs font-bold tracking-[0.2em] text-[#B85C46]">
           RWANDA EXPLORER TRIPS
         </p>
@@ -23,12 +25,12 @@ function ComingSoon({ title, description }) {
           {description}
         </p>
 
-        <Link
-          to="/"
+        <a
+          href="/"
           className="mt-8 inline-flex bg-[#B85C46] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#984833]"
         >
           Back to homepage
-        </Link>
+        </a>
       </div>
     </main>
   );
@@ -41,38 +43,23 @@ export default function App() {
       <Sidebar />
 
       <Routes>
-        {/* Homepage */}
         <Route path="/" element={<HomePage />} />
 
-        {/* Destinations */}
         <Route
           path="/destinations"
           element={<DestinationsPage />}
         />
 
-        {/* Itinerary */}
         <Route
           path="/itinerary"
-          element={
-            <ComingSoon
-              title="Your travel itinerary"
-              description="Organise your activities into days and create your personal travel plan."
-            />
-          }
+          element={<ItineraryPage />}
         />
 
-        {/* Budget */}
         <Route
           path="/budget"
-          element={
-            <ComingSoon
-              title="Your travel budget"
-              description="Estimate your travel costs and keep track of your spending."
-            />
-          }
+          element={<BudgetPage />}
         />
 
-        {/* Checkout */}
         <Route
           path="/checkout"
           element={
@@ -83,7 +70,6 @@ export default function App() {
           }
         />
 
-        {/* Preferences */}
         <Route
           path="/preferences"
           element={
@@ -94,7 +80,6 @@ export default function App() {
           }
         />
 
-        {/* Unknown routes */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
