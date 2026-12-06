@@ -23,6 +23,7 @@ import {
 } from "../features/itinerary/itinerarySlice";
 
 import { selectTotalSpent } from "../features/budget/budgetSlice";
+import { selectCurrency } from "../features/preferences/preferencesSlice";
 
 import {
   createBooking,
@@ -31,12 +32,23 @@ import {
   selectBookingStatus,
 } from "../features/booking/bookingSlice";
 
-const formatCurrency = (amount) =>
-  new Intl.NumberFormat("en-RW", {
-    style: "currency",
-    currency: "RWF",
-    maximumFractionDigits: 0,
-  }).format(amount || 0);
+const USD_TO_RWF = 1400;
+
+const formatCurrency = (amount, currency) => {
+  const value =
+    currency === "USD"
+      ? (Number(amount) || 0) / USD_TO_RWF
+      : Number(amount) || 0;
+
+  return new Intl.NumberFormat(
+    currency === "USD" ? "en-US" : "en-RW",
+    {
+      style: "currency",
+      currency,
+      maximumFractionDigits: currency === "USD" ? 2 : 0,
+    }
+  ).format(value);
+};
 
 export default function CheckoutPage() {
   const dispatch = useDispatch();
@@ -45,6 +57,7 @@ export default function CheckoutPage() {
   const activities = useSelector(selectAllActivities);
   const days = useSelector(selectAllDays);
   const totalSpent = useSelector(selectTotalSpent);
+  const currency = useSelector(selectCurrency);
 
   const bookingStatus = useSelector(selectBookingStatus);
   const booking = useSelector(selectBooking);
@@ -109,51 +122,54 @@ export default function CheckoutPage() {
   // Successful booking
   if (bookingStatus === "succeeded" && booking) {
     return (
-      <main className="relative ml-0 box-border min-h-screen w-full min-w-0 overflow-x-hidden bg-[#F7F5F0] px-4 pb-12 pt-36 sm:px-8 sm:pt-40 lg:px-12 xl:px-16">
+      <main className="app-page relative ml-0 box-border min-h-screen w-full min-w-0 overflow-x-hidden px-4 pb-12 pt-36 sm:px-8 sm:pt-40 lg:px-12 xl:px-16">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-center py-8">
-          <section className="w-full rounded-3xl border border-[#E9E4DC] bg-white px-6 py-12 text-center shadow-sm sm:px-12">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EEF4EA]">
-              <CheckCircle2 size={42} className="text-[#54804E]" />
+          <section className="app-card w-full rounded-3xl px-6 py-12 text-center shadow-sm sm:px-12">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EEF4EA] dark:bg-[#263526]">
+              <CheckCircle2 size={42} className="text-[#54804E] dark:text-[#91C58A]" />
             </div>
 
-            <p className="mt-7 text-xs font-bold tracking-[0.2em] text-[#B85C46]">
+            <p className="mt-7 text-xs font-bold tracking-[0.2em] text-[var(--accent)]">
               BOOKING CONFIRMED
             </p>
 
-            <h1 className="mt-4 text-3xl font-bold text-[#302B31] sm:text-4xl">
+            <h1 className="app-text mt-4 text-3xl font-bold sm:text-4xl">
               Your Rwanda adventure awaits!
             </h1>
 
-            <p className="mx-auto mt-4 max-w-xl leading-7 text-[#716B70]">
+            <p className="app-muted mx-auto mt-4 max-w-xl leading-7">
               Thank you for choosing Rwanda Explorer Trips.
               Your booking has been submitted successfully.
             </p>
 
-            <div className="mx-auto mt-9 max-w-lg rounded-2xl bg-[#F7F5F0] p-6 text-left">
-              <p className="text-sm text-[#716B70]">
+            <div className="app-surface-secondary mx-auto mt-9 max-w-lg rounded-2xl p-6 text-left">
+              <p className="app-muted text-sm">
                 Booking reference
               </p>
 
-              <p className="mt-2 break-all text-2xl font-bold text-[#B85C46]">
+              <p className="mt-2 break-all text-2xl font-bold text-[var(--accent)]">
                 {booking.bookingReference}
               </p>
 
-              <div className="mt-6 grid gap-5 border-t border-[#E9E4DC] pt-5 sm:grid-cols-2">
+              <div className="app-border mt-6 grid gap-5 border-t pt-5 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs text-[#716B70]">
+                  <p className="app-muted text-xs">
                     Traveller
                   </p>
-                  <p className="mt-1 font-semibold text-[#302B31]">
+                  <p className="app-text mt-1 font-semibold">
                     {booking.booking?.traveller?.name || traveller.name}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#716B70]">
+                  <p className="app-muted text-xs">
                     Total trip cost
                   </p>
-                  <p className="mt-1 font-bold text-[#302B31]">
-                    {formatCurrency(booking.booking?.totalCost)}
+                  <p className="app-text mt-1 font-bold">
+                    {formatCurrency(
+                      booking.booking?.totalCost ?? totalSpent,
+                      currency
+                    )}
                   </p>
                 </div>
               </div>
@@ -161,7 +177,7 @@ export default function CheckoutPage() {
 
             <Link
               to="/"
-              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#B85C46] px-7 py-3.5 font-semibold text-white transition hover:bg-[#984833] focus:outline-none focus:ring-2 focus:ring-[#B85C46] focus:ring-offset-2"
+              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-7 py-3.5 font-semibold text-white transition hover:bg-[var(--accent-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2"
             >
               Back to homepage
               <ArrowRight size={18} />
@@ -173,29 +189,29 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="relative ml-0 box-border min-h-screen w-full min-w-0 max-w-none overflow-x-hidden bg-[#F7F5F0] px-4 pb-12 pt-36 sm:px-8 sm:pt-40 lg:px-12 xl:px-16">
+    <main className="app-page relative ml-0 box-border min-h-screen w-full min-w-0 max-w-none overflow-x-hidden px-4 pb-12 pt-36 sm:px-8 sm:pt-40 lg:px-12 xl:px-16">
       <div className="mx-auto w-full max-w-[1440px]">
 
         {/* Page heading */}
         <div className="mb-9 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#B85C46]">
+            <div className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[var(--accent)]">
               <Compass size={16} />
               RWANDA EXPLORER TRIPS
             </div>
 
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#302B31] sm:text-4xl lg:text-5xl">
+            <h1 className="app-text mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
               Complete your booking
             </h1>
 
-            <p className="mt-3 text-sm leading-6 text-[#716B70] sm:text-base">
+            <p className="app-muted mt-3 text-sm leading-6 sm:text-base">
               One more step before your Rwanda adventure begins.
             </p>
           </div>
 
           <Link
             to="/itinerary"
-            className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#B85C46] hover:underline"
+            className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[var(--accent)] hover:underline"
           >
             <ArrowLeft size={17} />
             Back to itinerary
@@ -204,23 +220,23 @@ export default function CheckoutPage() {
 
         {/* Empty itinerary */}
         {isEmpty ? (
-          <section className="flex min-h-[340px] flex-col items-center justify-center rounded-3xl border border-[#E9E4DC] bg-white px-6 py-12 text-center shadow-sm sm:min-h-[400px]">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F7F5F0]">
-              <MapPin size={32} className="text-[#B85C46]" />
+          <section className="app-card flex min-h-[340px] flex-col items-center justify-center rounded-3xl px-6 py-12 text-center shadow-sm sm:min-h-[400px]">
+            <div className="app-surface-secondary flex h-16 w-16 items-center justify-center rounded-full">
+              <MapPin size={32} className="text-[var(--accent)]" />
             </div>
 
-            <h2 className="mt-6 text-2xl font-bold text-[#302B31]">
+            <h2 className="app-text mt-6 text-2xl font-bold">
               Your itinerary is empty
             </h2>
 
-            <p className="mt-3 max-w-md text-sm leading-6 text-[#716B70]">
+            <p className="app-muted mt-3 max-w-md text-sm leading-6">
               You haven't added any destinations yet.
               Explore Rwanda and add places to your itinerary before booking.
             </p>
 
             <Link
               to="/destinations"
-              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#B85C46] px-7 py-3.5 font-semibold text-white transition hover:bg-[#984833]"
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-7 py-3.5 font-semibold text-white transition hover:bg-[var(--accent-hover)]"
             >
               Explore destinations
               <ArrowRight size={18} />
@@ -230,78 +246,58 @@ export default function CheckoutPage() {
           <>
             {/* Progress steps */}
             <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-5">
-              <div
-                className={`rounded-2xl border p-4 sm:p-5 ${
-                  step === 1
-                    ? "border-[#B85C46] bg-white shadow-sm"
-                    : "border-[#E9E4DC] bg-[#F0EDE6]"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
-                      step === 1
-                        ? "bg-[#B85C46] text-white"
-                        : "bg-[#E4DED4] text-[#716B70]"
-                    }`}
-                  >
-                    01
-                  </div>
+              {[1, 2].map((number) => (
+                <div
+                  key={number}
+                  className={`rounded-2xl border p-4 sm:p-5 ${
+                    step === number
+                      ? "border-[var(--accent)] app-card shadow-sm"
+                      : "app-border app-surface-secondary"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
+                        step === number
+                          ? "bg-[var(--accent)] text-white"
+                          : "app-surface-secondary app-muted"
+                      }`}
+                    >
+                      0{number}
+                    </div>
 
-                  <div>
-                    <p className="text-xs text-[#716B70]">STEP ONE</p>
-                    <p className="mt-1 text-sm font-bold text-[#302B31]">
-                      Traveller details
-                    </p>
+                    <div>
+                      <p className="app-muted text-xs">
+                        STEP {number === 1 ? "ONE" : "TWO"}
+                      </p>
+                      <p className="app-text mt-1 text-sm font-bold">
+                        {number === 1
+                          ? "Traveller details"
+                          : "Review and confirm"}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              <div
-                className={`rounded-2xl border p-4 sm:p-5 ${
-                  step === 2
-                    ? "border-[#B85C46] bg-white shadow-sm"
-                    : "border-[#E9E4DC] bg-[#F0EDE6]"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
-                      step === 2
-                        ? "bg-[#B85C46] text-white"
-                        : "bg-[#E4DED4] text-[#716B70]"
-                    }`}
-                  >
-                    02
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-[#716B70]">STEP TWO</p>
-                    <p className="mt-1 text-sm font-bold text-[#302B31]">
-                      Review and confirm
-                    </p>
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
 
             {/* Checkout content */}
             <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.85fr)]">
 
               {/* Traveller details and review */}
-              <section className="min-w-0 rounded-3xl border border-[#E9E4DC] bg-white p-5 shadow-sm sm:p-8">
+              <section className="app-card min-w-0 rounded-3xl p-5 shadow-sm sm:p-8">
                 {step === 1 ? (
                   <form onSubmit={handleContinue}>
                     <div className="mb-8 flex items-center gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F7F5F0]">
-                        <UserRound size={23} className="text-[#B85C46]" />
+                      <div className="app-surface-secondary flex h-12 w-12 items-center justify-center rounded-2xl">
+                        <UserRound size={23} className="text-[var(--accent)]" />
                       </div>
 
                       <div>
-                        <h2 className="text-xl font-bold text-[#302B31]">
+                        <h2 className="app-text text-xl font-bold">
                           Traveller information
                         </h2>
-                        <p className="mt-1 text-sm text-[#716B70]">
+                        <p className="app-muted mt-1 text-sm">
                           Enter the details of the main traveller.
                         </p>
                       </div>
@@ -311,7 +307,7 @@ export default function CheckoutPage() {
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="name"
-                          className="mb-2 block text-sm font-semibold text-[#302B31]"
+                          className="app-text mb-2 block text-sm font-semibold"
                         >
                           Full name
                         </label>
@@ -323,15 +319,16 @@ export default function CheckoutPage() {
                           value={traveller.name}
                           onChange={handleChange}
                           placeholder="Enter your full name"
+                          autoComplete="name"
                           required
-                          className="w-full rounded-xl border border-[#E9E4DC] bg-[#FDFCFA] px-4 py-3.5 text-sm outline-none transition focus:border-[#B85C46] focus:ring-2 focus:ring-[#B85C46]/10"
+                          className="app-input w-full rounded-xl px-4 py-3.5 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="email"
-                          className="mb-2 block text-sm font-semibold text-[#302B31]"
+                          className="app-text mb-2 block text-sm font-semibold"
                         >
                           Email address
                         </label>
@@ -343,15 +340,16 @@ export default function CheckoutPage() {
                           value={traveller.email}
                           onChange={handleChange}
                           placeholder="example@email.com"
+                          autoComplete="email"
                           required
-                          className="w-full rounded-xl border border-[#E9E4DC] bg-[#FDFCFA] px-4 py-3.5 text-sm outline-none transition focus:border-[#B85C46] focus:ring-2 focus:ring-[#B85C46]/10"
+                          className="app-input w-full rounded-xl px-4 py-3.5 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="phone"
-                          className="mb-2 block text-sm font-semibold text-[#302B31]"
+                          className="app-text mb-2 block text-sm font-semibold"
                         >
                           Phone number
                         </label>
@@ -363,22 +361,23 @@ export default function CheckoutPage() {
                           value={traveller.phone}
                           onChange={handleChange}
                           placeholder="+250 7XX XXX XXX"
+                          autoComplete="tel"
                           required
-                          className="w-full rounded-xl border border-[#E9E4DC] bg-[#FDFCFA] px-4 py-3.5 text-sm outline-none transition focus:border-[#B85C46] focus:ring-2 focus:ring-[#B85C46]/10"
+                          className="app-input w-full rounded-xl px-4 py-3.5 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/10"
                         />
                       </div>
                     </div>
 
                     {formError && (
-                      <p className="mt-4 text-sm text-red-600" role="alert">
+                      <p className="mt-4 text-sm text-red-600 dark:text-red-400" role="alert">
                         {formError}
                       </p>
                     )}
 
-                    <div className="mt-9 flex justify-end border-t border-[#E9E4DC] pt-6">
+                    <div className="app-border mt-9 flex justify-end border-t pt-6">
                       <button
                         type="submit"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#B85C46] px-7 py-3.5 font-semibold text-white transition hover:bg-[#984833] focus:outline-none focus:ring-2 focus:ring-[#B85C46] focus:ring-offset-2 sm:w-auto"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-7 py-3.5 font-semibold text-white transition hover:bg-[var(--accent-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] focus:ring-offset-2 sm:w-auto"
                       >
                         Continue to review
                         <ArrowRight size={18} />
@@ -388,48 +387,48 @@ export default function CheckoutPage() {
                 ) : (
                   <div>
                     <div className="mb-7 flex items-center gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F7F5F0]">
-                        <ShieldCheck size={23} className="text-[#B85C46]" />
+                      <div className="app-surface-secondary flex h-12 w-12 items-center justify-center rounded-2xl">
+                        <ShieldCheck size={23} className="text-[var(--accent)]" />
                       </div>
 
                       <div>
-                        <h2 className="text-xl font-bold text-[#302B31]">
+                        <h2 className="app-text text-xl font-bold">
                           Review your booking
                         </h2>
-                        <p className="mt-1 text-sm text-[#716B70]">
+                        <p className="app-muted mt-1 text-sm">
                           Make sure your information is correct.
                         </p>
                       </div>
                     </div>
 
-                    <div className="rounded-2xl bg-[#F7F5F0] p-5">
+                    <div className="app-surface-secondary rounded-2xl p-5">
                       <div className="flex items-center justify-between gap-3">
-                        <h3 className="font-bold text-[#302B31]">
+                        <h3 className="app-text font-bold">
                           Traveller details
                         </h3>
 
                         <button
                           type="button"
                           onClick={() => setStep(1)}
-                          className="text-sm font-semibold text-[#B85C46] hover:underline"
+                          className="text-sm font-semibold text-[var(--accent)] hover:underline"
                         >
                           Edit
                         </button>
                       </div>
 
-                      <p className="mt-4 text-sm font-semibold text-[#302B31]">
+                      <p className="app-text mt-4 text-sm font-semibold">
                         {traveller.name}
                       </p>
-                      <p className="mt-1 text-sm text-[#716B70]">
+                      <p className="app-muted mt-1 text-sm">
                         {traveller.email}
                       </p>
-                      <p className="mt-1 text-sm text-[#716B70]">
+                      <p className="app-muted mt-1 text-sm">
                         {traveller.phone}
                       </p>
                     </div>
 
                     <div className="mt-7">
-                      <h3 className="font-bold text-[#302B31]">
+                      <h3 className="app-text font-bold">
                         Selected activities
                       </h3>
 
@@ -437,14 +436,14 @@ export default function CheckoutPage() {
                         {activities.map((activity) => (
                           <div
                             key={activity.id}
-                            className="flex items-center justify-between gap-4 border-b border-[#E9E4DC] pb-3"
+                            className="app-border flex items-center justify-between gap-4 border-b pb-3"
                           >
-                            <p className="min-w-0 text-sm font-medium text-[#302B31]">
+                            <p className="app-text min-w-0 text-sm font-medium">
                               {activity.name}
                             </p>
 
-                            <p className="shrink-0 text-sm font-semibold text-[#302B31]">
-                              {formatCurrency(activity.cost)}
+                            <p className="app-text shrink-0 text-sm font-semibold">
+                              {formatCurrency(activity.cost, currency)}
                             </p>
                           </div>
                         ))}
@@ -453,7 +452,7 @@ export default function CheckoutPage() {
 
                     {bookingStatus === "failed" && (
                       <div
-                        className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                        className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
                         role="alert"
                         aria-live="polite"
                       >
@@ -464,12 +463,12 @@ export default function CheckoutPage() {
                       </div>
                     )}
 
-                    <div className="mt-8 flex flex-col gap-3 border-t border-[#E9E4DC] pt-6 sm:flex-row">
+                    <div className="app-border mt-8 flex flex-col gap-3 border-t pt-6 sm:flex-row">
                       <button
                         type="button"
                         disabled={isSubmitting}
                         onClick={() => setStep(1)}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#E9E4DC] px-5 py-3.5 font-semibold text-[#302B31] transition hover:bg-[#F7F5F0] disabled:opacity-50"
+                        className="app-border app-text inline-flex flex-1 items-center justify-center gap-2 rounded-xl border px-5 py-3.5 font-semibold transition hover:bg-[var(--surface-secondary)] disabled:opacity-50"
                       >
                         <ArrowLeft size={18} />
                         Back
@@ -479,7 +478,8 @@ export default function CheckoutPage() {
                         type="button"
                         onClick={handleConfirmBooking}
                         disabled={isSubmitting}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#B85C46] px-5 py-3.5 font-semibold text-white transition hover:bg-[#984833] disabled:cursor-not-allowed disabled:opacity-60"
+                        aria-busy={isSubmitting}
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3.5 font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isSubmitting ? (
                           <>
@@ -497,87 +497,87 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                <div className="mt-7 flex items-center gap-2 border-t border-[#E9E4DC] pt-5 text-xs text-[#716B70]">
-                  <ShieldCheck size={16} className="text-[#B85C46]" />
+                <div className="app-border app-muted mt-7 flex items-center gap-2 border-t pt-5 text-xs">
+                  <ShieldCheck size={16} className="text-[var(--accent)]" />
                   Your booking is processed securely in demo mode.
                 </div>
               </section>
 
               {/* Trip summary */}
-              <aside className="min-w-0 rounded-3xl border border-[#E9E4DC] bg-white p-5 shadow-sm sm:p-7">
+              <aside className="app-card min-w-0 rounded-3xl p-5 shadow-sm sm:p-7">
                 <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-lg font-bold text-[#302B31]">
+                  <h2 className="app-text text-lg font-bold">
                     Your trip summary
                   </h2>
 
-                  <span className="rounded-full bg-[#F7F5F0] px-3 py-1 text-xs font-semibold text-[#B85C46]">
+                  <span className="app-surface-secondary rounded-full px-3 py-1 text-xs font-semibold text-[var(--accent)]">
                     {activities.length} activities
                   </span>
                 </div>
 
                 <div className="mt-7 space-y-5">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F7F5F0]">
-                      <MapPin size={21} className="text-[#B85C46]" />
+                    <div className="app-surface-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                      <MapPin size={21} className="text-[var(--accent)]" />
                     </div>
 
                     <div>
-                      <p className="text-sm font-semibold text-[#302B31]">
+                      <p className="app-text text-sm font-semibold">
                         Selected destinations
                       </p>
-                      <p className="mt-1 text-xs text-[#716B70]">
+                      <p className="app-muted mt-1 text-xs">
                         Places in your itinerary
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F7F5F0]">
-                      <CalendarDays size={21} className="text-[#B85C46]" />
+                    <div className="app-surface-secondary flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                      <CalendarDays size={21} className="text-[var(--accent)]" />
                     </div>
 
                     <div>
-                      <p className="text-sm font-semibold text-[#302B31]">
+                      <p className="app-text text-sm font-semibold">
                         Planned itinerary
                       </p>
-                      <p className="mt-1 text-xs text-[#716B70]">
+                      <p className="app-muted mt-1 text-xs">
                         {days.length} itinerary days
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="my-7 border-t border-[#E9E4DC]" />
+                <div className="app-border my-7 border-t" />
 
                 <div className="space-y-3">
                   <div className="flex justify-between gap-3 text-sm">
-                    <span className="text-[#716B70]">Activities</span>
-                    <span className="font-semibold text-[#302B31]">
+                    <span className="app-muted">Activities</span>
+                    <span className="app-text font-semibold">
                       {activities.length}
                     </span>
                   </div>
 
                   <div className="flex justify-between gap-3 text-sm">
-                    <span className="text-[#716B70]">Estimated cost</span>
-                    <span className="font-semibold text-[#302B31]">
-                      {formatCurrency(totalSpent)}
+                    <span className="app-muted">Estimated cost</span>
+                    <span className="app-text font-semibold">
+                      {formatCurrency(totalSpent, currency)}
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-2xl bg-[#F7F5F0] p-5">
-                  <p className="text-sm text-[#716B70]">
+                <div className="app-surface-secondary mt-6 rounded-2xl p-5">
+                  <p className="app-muted text-sm">
                     Total estimated trip cost
                   </p>
 
-                  <p className="mt-2 break-words text-2xl font-bold text-[#B85C46] sm:text-3xl">
-                    {formatCurrency(totalSpent)}
+                  <p className="mt-2 break-words text-2xl font-bold text-[var(--accent)] sm:text-3xl">
+                    {formatCurrency(totalSpent, currency)}
                   </p>
                 </div>
 
                 <Link
                   to="/itinerary"
-                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#B85C46] hover:underline"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)] hover:underline"
                 >
                   Review my itinerary
                   <ArrowRight size={16} />

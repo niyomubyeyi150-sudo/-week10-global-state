@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useSelector } from "react-redux";
 import {
   Compass,
   Home,
@@ -14,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+
+import { selectTheme } from "../../features/preferences/preferencesSlice";
 
 const navigation = [
   {
@@ -45,6 +48,21 @@ const navigation = [
 export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const theme = useSelector(selectTheme);
+
+  const isDark = theme === "dark";
+
+  const sidebarBackground = isDark
+    ? "bg-[#111111]"
+    : "bg-[#302B31]";
+
+  const triggerBackground = isDark
+    ? "bg-[#242424] hover:bg-[#B85C46]"
+    : "bg-[#302B31] hover:bg-[#B85C46]";
+
+  const sidebarBorder = isDark
+    ? "border-white/10"
+    : "border-white/10";
 
   function closeSidebar() {
     setIsOpen(false);
@@ -60,12 +78,16 @@ export default function Sidebar() {
     }
 
     if (path.startsWith("/#")) {
-      return location.pathname === "/" &&
-        location.hash === path.substring(1);
+      return (
+        location.pathname === "/" &&
+        location.hash === path.substring(1)
+      );
     }
 
-    return location.pathname === path ||
-      location.pathname.startsWith(`${path}/`);
+    return (
+      location.pathname === path ||
+      location.pathname.startsWith(`${path}/`)
+    );
   }
 
   return (
@@ -81,18 +103,18 @@ export default function Sidebar() {
           aria-label={isOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={isOpen}
           aria-controls="main-sidebar"
-          className="absolute left-4 top-5 z-[60] flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-[#302B31] text-white shadow-lg transition hover:bg-[#B85C46] focus:outline-none focus:ring-2 focus:ring-[#E4A88D]"
+          className={`absolute left-4 top-5 z-[60] flex h-12 w-12 items-center justify-center rounded-full border border-white/20 ${triggerBackground} text-white shadow-lg transition focus:outline-none focus:ring-2 focus:ring-[#E4A88D]`}
         >
           {isOpen ? <X size={21} /> : <Compass size={22} />}
         </button>
 
         <aside
           id="main-sidebar"
-          className={`absolute left-0 top-0 flex h-full w-[280px] flex-col bg-[#302B31] text-white shadow-2xl transition-transform duration-300 ${
+          className={`absolute left-0 top-0 flex h-full w-[280px] flex-col ${sidebarBackground} text-white shadow-2xl transition-transform duration-300 ${
             isOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <div className="border-b border-white/10 px-7 pb-7 pt-24">
+          <div className={`border-b ${sidebarBorder} px-7 pb-7 pt-24`}>
             <div className="flex items-center gap-3">
               <Compass size={27} className="text-[#E4A88D]" />
 
@@ -142,7 +164,7 @@ export default function Sidebar() {
             ))}
           </nav>
 
-          <div className="border-t border-white/10 px-7 py-6">
+          <div className={`border-t ${sidebarBorder} px-7 py-6`}>
             <p className="text-xs text-white/45">
               Discover. Plan. Experience Rwanda.
             </p>

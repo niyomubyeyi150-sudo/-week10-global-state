@@ -1,1 +1,136 @@
+
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ========================================
+   RWANDA EXPLORER TRIPS - THEME VARIABLES
+======================================== */
+
+:root {
+  color-scheme: light;
+
+  --page-bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface-secondary: #F1EEE8;
+
+  --text-primary: #302B31;
+  --text-secondary: #77716D;
+
+  --border-color: #E9E4DC;
+
+  --accent: #B85C46;
+  --accent-hover: #984833;
+  --accent-soft: #F8EAE5;
+
+  --input-bg: #FFFFFF;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --page-bg: #171717;
+  --surface: #242424;
+  --surface-secondary: #2D2D2D;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #B8B1AE;
+
+  --border-color: #383838;
+
+  --accent: #B85C46;
+  --accent-hover: #D17A62;
+  --accent-soft: #492D27;
+
+  --input-bg: #242424;
+}
+
+/* ========================================
+   GLOBAL BASE STYLES
+======================================== */
+
+@layer base {
+  html {
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--page-bg);
+    color: var(--text-primary);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* ========================================
+   REUSABLE THEME CLASSES
+======================================== */
+
+.app-page {
+  min-height: 100vh;
+  background-color: var(--page-bg);
+  color: var(--text-primary);
+}
+
+.app-surface {
+  background-color: var(--surface);
+  color: var(--text-primary);
+}
+
+.app-surface-secondary {
+  background-color: var(--surface-secondary);
+}
+
+.app-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.app-text {
+  color: var(--text-primary);
+}
+
+.app-muted {
+  color: var(--text-secondary);
+}
+
+.app-border {
+  border-color: var(--border-color);
+}
+
+.app-input {
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.app-input::placeholder {
+  color: var(--text-secondary);
+}
