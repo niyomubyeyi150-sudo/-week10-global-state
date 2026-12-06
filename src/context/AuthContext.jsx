@@ -1,11 +1,7 @@
 
-import {
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
-
+import { useCallback, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
+
 import { loggedOut } from "../app/sessionActions";
 import AuthContext from "./auth-context.js";
 
@@ -34,6 +30,8 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     setUser(null);
+
+    // Reset itinerary and booking state.
     dispatch(loggedOut());
   }, [dispatch]);
 

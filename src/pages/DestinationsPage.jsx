@@ -16,10 +16,10 @@ import {
 } from "lucide-react";
 
 import { useDestinations } from "../hooks/useDestinations";
-
-import { activityAdded } from "../features/itinerary/itinerarySlice";
-import { selectAllActivities } from "../features/itinerary/itinerarySlice";
-
+import {
+  activityAdded,
+  selectAllActivities,
+} from "../features/itinerary/itinerarySlice";
 import {
   selectTheme,
   selectCurrency,

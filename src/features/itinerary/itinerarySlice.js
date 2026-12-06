@@ -6,6 +6,7 @@ import {
 } from "@reduxjs/toolkit";
 
 import { loggedOut } from "../../app/sessionActions";
+import { createBooking } from "../booking/bookingSlice";
 
 // Initial itinerary state
 const initialState = {
@@ -194,7 +195,12 @@ const itinerarySlice = createSlice({
 
   // Respond to actions from other features
   extraReducers: (builder) => {
-    builder.addCase(loggedOut, () => initialState);
+    builder
+      // Clear itinerary after a successful booking
+      .addCase(createBooking.fulfilled, () => initialState)
+
+      // Clear itinerary when the user logs out
+      .addCase(loggedOut, () => initialState);
   },
 });
 
