@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -22,9 +22,7 @@ import {
   selectActivityCosts,
 } from "../features/budget/budgetSlice";
 
-import {
-  selectCurrency,
-} from "../features/preferences/preferencesSlice";
+import { selectCurrency } from "../features/preferences/preferencesSlice";
 
 const USD_TO_RWF = 1400;
 
@@ -46,14 +44,6 @@ function formatMoney(amount, currency) {
   }).format(numericAmount);
 }
 
-function formatRWF(amount) {
-  return new Intl.NumberFormat("en-RW", {
-    style: "currency",
-    currency: "RWF",
-    maximumFractionDigits: 0,
-  }).format(Number(amount) || 0);
-}
-
 export default function BudgetPage() {
   const dispatch = useDispatch();
 
@@ -69,15 +59,8 @@ export default function BudgetPage() {
   const currency = useSelector(selectCurrency);
 
   // Form state stays local to this page.
-  const [budgetInput, setBudgetInput] = useState(
-    String(totalBudget)
-  );
+  const [budgetInput, setBudgetInput] = useState(String(totalBudget));
   const [error, setError] = useState("");
-
-  // Keep the input synchronized if the stored budget is restored or changed.
-  useEffect(() => {
-    setBudgetInput(String(totalBudget));
-  }, [totalBudget]);
 
   const handleBudgetUpdate = (event) => {
     event.preventDefault();

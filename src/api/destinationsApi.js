@@ -16,7 +16,8 @@ export async function fetchDestinations() {
     throw new Error(
       error.response?.data?.message ||
         error.message ||
-        "Unable to load destinations. Please try again."
+        "Unable to load destinations. Please try again.",
+      { cause: error }
     );
   }
 }

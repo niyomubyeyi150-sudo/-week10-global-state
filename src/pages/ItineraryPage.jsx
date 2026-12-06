@@ -11,7 +11,6 @@ import {
   MoveRight,
   NotebookPen,
   ArrowRight,
-  Wallet,
 } from "lucide-react";
 
 import {
@@ -25,9 +24,7 @@ import {
   selectActivityCount,
 } from "../features/itinerary/itinerarySlice";
 
-import {
-  selectCurrency,
-} from "../features/preferences/preferencesSlice";
+import { selectCurrency } from "../features/preferences/preferencesSlice";
 
 import { Link } from "react-router-dom";
 
